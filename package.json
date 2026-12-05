@@ -1,0 +1,48 @@
+{
+  "name": "gridlock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @gridlock/api",
+    "dev:web": "npm run dev -w @gridlock/web",
+    "prepare": "npm run build:packages",
+    "build:packages": "npm run build -w @gridlock/shared && npm run build -w @gridlock/contracts-sdk",
+    "build": "npm run build:packages && npm run build -w @gridlock/api && npm run build -w @gridlock/web",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc -p tsconfig.tools.json",
+    "lint": "eslint .",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:contracts": "forge test --root contracts -vvv",
+    "test:smoke": "tsx --env-file-if-exists=.env scripts/testnet/doctor.ts",
+    "test:e2e": "playwright test",
+    "doctor": "tsx --env-file-if-exists=.env scripts/testnet/doctor.ts",
+    "migrate": "tsx --env-file-if-exists=.env scripts/setup/migrate.ts",
+    "smoke:database": "tsx --env-file-if-exists=.env scripts/testnet/database.ts",
+    "smoke:hedera": "tsx --env-file-if-exists=.env scripts/testnet/hedera.ts",
+    "smoke:ens": "tsx --env-file-if-exists=.env scripts/testnet/ens.ts",
+    "smoke:bloxchain": "tsx --env-file-if-exists=.env scripts/testnet/bloxchain.ts",
+    "smoke:llm": "tsx --env-file-if-exists=.env scripts/testnet/llm.ts",
+    "smoke:counter": "tsx --env-file-if-exists=.env scripts/testnet/counter.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^4.0.0"
+  }
+}
