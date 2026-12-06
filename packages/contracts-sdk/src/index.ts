@@ -36,3 +36,5 @@ export function smokeAuthorizationHash(authorization: SmokeAuthorization) {
 export function isSmokeAuthorizationCurrent(authorization: SmokeAuthorization, now: bigint) {
   return now >= 0n && authorization.expiry > now && authorization.expiry <= maxU64;
 }
+
+export * from './clearing.js';
