@@ -20,6 +20,13 @@ test('shows backend failure without mock success', async ({ page }) => {
 
 test('shows the reference clearing amounts and directed obligations', async ({ page }) => {
   await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Sign in to the demo' })).toBeVisible();
+  await page.getByLabel('Email').fill('demo@gridlock.dev');
+  await page.getByLabel('Password').fill('incorrect');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Email or password is incorrect.')).toBeVisible();
+  await page.getByRole('button', { name: 'Use credentials' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Clearing console' })).toBeVisible();
   await expect(page.getByText('270', { exact: true })).toBeVisible();
   await expect(page.getByText('20', { exact: true })).toBeVisible();
@@ -28,4 +35,6 @@ test('shows the reference clearing amounts and directed obligations', async ({ p
   await page.getByRole('button', { name: 'Network', exact: true }).click();
   await page.getByRole('button', { name: 'Research', exact: true }).click();
   await expect(page.getByText('90', { exact: false })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to the demo' })).toBeVisible();
 });
