@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess(value => value === '' ? undefined : value, schema.optional());
 const webUrl = z.url({ protocol: /^https?$/ });
-const evmKey = z.string().regex(/^0x[0-9a-fA-F]{64}$/);
+const evmKey = z.string().regex(/^0x[0-9a-fA-F]{64}$/).transform(value => value as `0x${string}`);
 const nativeID = z.string().regex(/^0\.0\.[1-9][0-9]*$/);
 const sdkKey = z.string().regex(/^(?:0x)?(?:[0-9a-fA-F]{2}){32,100}$/);
 const schema = z.object({
@@ -14,6 +14,14 @@ const schema = z.object({
   DATABASE_URL: optional(z.url({ protocol: /^postgres(?:ql)?$/ })),
   OPENAI_API_KEY: optional(z.string().min(12)),
   OPENAI_MODEL: optional(z.string().regex(/^[\w.:-]+$/)),
+  GEMINI_API_KEY: optional(z.string().min(12)),
+  GEMINI_MODEL: optional(z.string().regex(/^[a-z0-9-]{1,100}$/)),
+  GRIDLOCK_CLEARING_HOUSE: optional(addressSchema),
+  GRIDLOCK_APPROVAL_SINK: optional(addressSchema),
+  GRIDLOCK_ATTESTOR_PRIVATE_KEY: optional(evmKey),
+  GRIDLOCK_INTENT_ENCRYPTION_KEY: optional(evmKey),
+  GRIDLOCK_ADMIN_ADDRESS: optional(addressSchema),
+  GRIDLOCK_MAX_WHBAR_ATOMS: optional(z.string().regex(/^[1-9][0-9]{0,17}$/)),
   HEDERA_RPC_URL: optional(webUrl), HEDERA_MIRROR_URL: optional(webUrl),
   HEDERA_OPERATOR_ID: optional(nativeID), HEDERA_OPERATOR_PRIVATE_KEY: optional(sdkKey),
   HEDERA_OPERATOR_KEY_TYPE: z.enum(['ECDSA', 'ED25519']).default('ECDSA'),

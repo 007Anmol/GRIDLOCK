@@ -4,6 +4,7 @@ import Fastify from 'fastify';
 import { chains, integrationNames } from '@gridlock/shared';
 import type { Config } from './config.js';
 import { createDatabase, pingDatabase } from './db.js';
+import { readDashboard } from './modules/dashboard.js';
 
 export function createApp(config: Config) {
   const app = Fastify({
@@ -47,10 +48,15 @@ export function createApp(config: Config) {
     requestId: request.id,
   }));
 
+  app.get('/api/v1/dashboard', routeOptions, async request => ({
+    data: await readDashboard(config.GRIDLOCK_MODE, pool || undefined),
+    requestId: request.id,
+  }));
+
   let lastDatabaseVerification: string | null = null;
   app.get('/api/v1/integrations/status', routeOptions, async request => {
     const configured = [Boolean(pool), Boolean(config.HEDERA_RPC_URL && config.HEDERA_MIRROR_URL), Boolean(config.ENS_RPC_URL),
-      Boolean(config.BLOXCHAIN_RPC_URL), Boolean(config.OPENAI_API_KEY && config.OPENAI_MODEL)];
+      Boolean(config.BLOXCHAIN_RPC_URL), Boolean((config.GEMINI_API_KEY && config.GEMINI_MODEL) || (config.OPENAI_API_KEY && config.OPENAI_MODEL))];
     const connected = pool && await pingDatabase(pool);
     if (connected) lastDatabaseVerification = new Date().toISOString();
     return {

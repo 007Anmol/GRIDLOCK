@@ -57,5 +57,6 @@ await Promise.all([
 add('Hedera account', config.HEDERA_OPERATOR_ID ? 'NOT_RUN' : 'BLOCKED', config.HEDERA_OPERATOR_ID ? 'Configured public ID; run dedicated balance smoke' : 'HEDERA_OPERATOR_ID missing');
 add('ENS namespace', config.ENS_PARENT_NAME ? 'NOT_RUN' : 'BLOCKED', 'Authority requires Sepolia namespace probe');
 add('Bloxchain SDK', 'NOT_RUN', 'Run npm run smoke:bloxchain to initialize the official SDK wrapper');
-add('LLM provider', config.OPENAI_API_KEY && config.OPENAI_MODEL ? 'NOT_RUN' : 'BLOCKED', 'Run npm run smoke:llm with an authorized provider account');
+const modelConfigured = (config.GEMINI_API_KEY && config.GEMINI_MODEL) || (config.OPENAI_API_KEY && config.OPENAI_MODEL);
+add('LLM provider', modelConfigured ? 'NOT_RUN' : 'BLOCKED', 'Run npm run smoke:llm with an authorized provider account');
 report(results);
