@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowRight, CircleCheck, CircleDashed, CircleX, RefreshCw } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
 import { explorerTransaction } from '@gridlock/shared';
 import type { ClearingProposal, Dashboard } from '@gridlock/shared';
 import { readDashboard } from '../../lib/api';
 import { SignObligation } from './sign-obligation';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 
 const views = ['Overview', 'Agents', 'Obligations', 'Network', 'Clearing', 'Treasury', 'Governance', 'Settlements'] as const;
 type View = typeof views[number];
@@ -25,10 +29,10 @@ function Metrics({ proposal }: { proposal: ClearingProposal }) {
   return (
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {data.map(([label, value]) => (
-        <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
+        <Card key={label} className="metric-card p-4">
           <dt className="text-xs text-[var(--muted)]">{label}</dt>
           <dd className="mt-2 font-mono text-2xl tabular-nums">{value}</dd>
-        </div>
+        </Card>
       ))}
     </dl>
   );
@@ -39,7 +43,7 @@ function Network({ data, proposal }: { data: Dashboard; proposal: ClearingPropos
   const visible = data.obligations.filter(edge => !wallet || edge.debtor === wallet || edge.creditor === wallet);
   const names = new Map(data.participants.map(participant => [participant.wallet, participant.label]));
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">
+    <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Obligation network</h2>
         <button onClick={() => setWallet(undefined)} className="text-sm text-[var(--primary)]">Show all</button>
@@ -64,14 +68,14 @@ function Network({ data, proposal }: { data: Dashboard; proposal: ClearingPropos
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 
 function Transfers({ data, proposal }: { data: Dashboard; proposal: ClearingProposal }) {
   const names = new Map(data.participants.map(participant => [participant.wallet, participant.label]));
   return (
-    <section className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">
+    <Card>
       <h2 className="text-lg font-semibold">Net transfers</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">{(proposal.reductionBps / 100).toFixed(2)}% less settlement volume</p>
       {proposal.transfers.length ? <ul className="mt-4 divide-y divide-[var(--border)]">
@@ -82,7 +86,7 @@ function Transfers({ data, proposal }: { data: Dashboard; proposal: ClearingProp
           </li>
         ))}
       </ul> : <p className="mt-4 text-sm">This proposal clears without a payment leg.</p>}
-    </section>
+    </Card>
   );
 }
 
@@ -126,15 +130,16 @@ export function ClearingConsole() {
   const mode = data?.mode === 'LOCAL_CHAIN' ? 'Anvil · local receipt archive' : data?.mode === 'TESTNET' ? 'Hedera testnet' : 'Illustrative fixture';
 
   return (
-    <div>
+    <MotionConfig reducedMotion="user">
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.34 }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-[var(--primary)]">{mode}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Clearing console</h1>
+          <Badge className="text-[var(--primary)]">{mode}</Badge>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight">Clearing console</h1>
         </div>
-        <button className="flex items-center gap-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm" onClick={refresh}>
+        <Button className="px-3" onClick={refresh}>
           <RefreshCw size={15} aria-hidden /> Refresh
-        </button>
+        </Button>
       </div>
       {data?.mode === 'LOCAL_CHAIN' && <p className="mt-3 text-sm text-[var(--muted)]">Signed obligations and settlement ran on local Anvil. Governance uses a local approval fixture and funding uses a demo credit mint.</p>}
       {data?.mode === 'FIXTURE' && <p className="mt-3 text-sm text-[var(--muted)]">Illustrative obligations and balances. Transaction evidence appears after a local settlement run.</p>}
@@ -142,9 +147,9 @@ export function ClearingConsole() {
       {!data && !failure && <p role="status" className="mt-6 text-[var(--muted)]">Loading clearing snapshot…</p>}
       {data && (
         <>
-          <nav aria-label="Clearing views" className="my-6 flex flex-wrap gap-1 border-b border-[var(--border)]">
+          <nav aria-label="Clearing views" className="workspace-nav">
             {views.map(item => <button key={item} aria-pressed={item === view} onClick={() => setView(item)}
-              className="border-b-2 border-transparent px-3 py-2 text-sm text-[var(--muted)] aria-pressed:border-[var(--primary)] aria-pressed:text-[var(--foreground)]">{item}</button>)}
+              className="workspace-tab">{item}</button>)}
           </nav>
           {proposal && (view === 'Overview' || view === 'Clearing') && <Metrics proposal={proposal} />}
           {proposal && view === 'Overview' && <div className="mt-5 grid gap-4 md:grid-cols-[3fr_2fr]">
@@ -179,6 +184,7 @@ export function ClearingConsole() {
           {data.deployment && <p className="mt-8 text-xs text-[var(--muted)]">ClearingHouse <code title={data.deployment.clearingHouse}>{short(data.deployment.clearingHouse)}</code> · chain {data.deployment.chainId}</p>}
         </>
       )}
-    </div>
+    </motion.div>
+    </MotionConfig>
   );
 }
