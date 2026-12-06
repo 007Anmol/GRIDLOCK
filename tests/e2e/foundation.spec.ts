@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('landing and actual integration status', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Solvent agents/ })).toBeVisible();
-  await page.getByRole('link', { name: 'View development status' }).click();
+  await expect(page.getByRole('heading', { name: /Settle more/ })).toBeVisible();
+  await page.getByRole('link', { name: 'System status' }).first().click();
   await expect(page.getByRole('heading', { name: 'Development status' })).toBeVisible();
   await expect(page.getByText('Backend', { exact: true })).toBeVisible();
   await expect(page.getByText('Connected', { exact: true }).first()).toBeVisible();

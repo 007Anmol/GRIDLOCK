@@ -1,27 +1,29 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Network } from 'lucide-react';
+import { ArrowUpRight, Boxes } from 'lucide-react';
+import { Button } from '../components/ui/button';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'GRIDLOCK', description: 'An autonomous clearinghouse for agent economies' };
+export const metadata: Metadata = { title: 'GRIDLOCK · Multilateral clearing', description: 'Reconcile obligations and verify settlements.' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header className="border-b border-[var(--border)]">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5" aria-label="Main navigation">
-            <Link href="/" className="flex items-center gap-3 text-sm font-semibold tracking-widest">
-              <Network size={20} aria-hidden className="text-[var(--primary)]" /> GRIDLOCK
+        <header className="site-header">
+          <nav className="site-nav" aria-label="Main navigation">
+            <Link href="/" className="wordmark">
+              <span className="brand-mark"><Boxes size={19} aria-hidden /></span> GRIDLOCK
             </Link>
-            <div className="flex items-center gap-5 text-sm text-[var(--muted)]">
-              <Link href="/dashboard" className="hover:text-white">Clearing console</Link>
-              <Link href="/status" className="hover:text-white">System status</Link>
+            <div className="nav-links">
+              <Link href="/#how-it-works" className="nav-desktop">How it works</Link>
+              <Link href="/status" className="nav-desktop">System status</Link>
+              <Button asChild intent="secondary" className="min-h-9 px-3"><Link href="/login">Sign in <ArrowUpRight size={14} aria-hidden /></Link></Button>
             </div>
           </nav>
         </header>
-        <main className="mx-auto max-w-5xl px-6 py-12 sm:py-20">{children}</main>
+        <main className="site-main">{children}</main>
       </body>
     </html>
   );
