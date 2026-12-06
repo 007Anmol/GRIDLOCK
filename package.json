@@ -32,7 +32,12 @@
     "smoke:ens": "tsx --env-file-if-exists=.env scripts/testnet/ens.ts",
     "smoke:bloxchain": "tsx --env-file-if-exists=.env scripts/testnet/bloxchain.ts",
     "smoke:llm": "tsx --env-file-if-exists=.env scripts/testnet/llm.ts",
-    "smoke:counter": "tsx --env-file-if-exists=.env scripts/testnet/counter.ts"
+    "smoke:counter": "tsx --env-file-if-exists=.env scripts/testnet/counter.ts",
+    "demo:settlement": "npm run build:packages && forge build --root contracts && tsx scripts/demo/settlement.ts",
+    "testnet:workflow": "tsx --env-file-if-exists=.env scripts/testnet/workflow.ts",
+    "testnet:audit": "tsx --env-file-if-exists=.env scripts/testnet/audit.ts",
+    "testnet:deploy": "tsx --env-file-if-exists=.env scripts/testnet/deploy.ts",
+    "testnet:reconcile": "tsx --env-file-if-exists=.env scripts/testnet/reconcile.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

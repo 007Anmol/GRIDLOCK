@@ -15,7 +15,10 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Link href="/" className="flex items-center gap-3 text-sm font-semibold tracking-widest">
               <Network size={20} aria-hidden className="text-[var(--primary)]" /> GRIDLOCK
             </Link>
-            <Link href="/status" className="text-sm text-[var(--muted)] hover:text-white">System status</Link>
+            <div className="flex items-center gap-5 text-sm text-[var(--muted)]">
+              <Link href="/dashboard" className="hover:text-white">Clearing console</Link>
+              <Link href="/status" className="hover:text-white">System status</Link>
+            </div>
           </nav>
         </header>
         <main className="mx-auto max-w-5xl px-6 py-12 sm:py-20">{children}</main>

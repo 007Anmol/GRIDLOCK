@@ -20,3 +20,6 @@ jobs:
       - run: forge fmt --root contracts --check
       - run: forge build --root contracts
       - run: npm run test:contracts
+      - run: npm run demo:settlement
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

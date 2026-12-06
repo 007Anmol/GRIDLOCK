@@ -1,4 +1,4 @@
-import { apiErrorSchema, healthSchema, integrationSchema, responseSchema } from '@gridlock/shared';
+import { apiErrorSchema, dashboardSchema, healthSchema, integrationSchema, responseSchema } from '@gridlock/shared';
 
 interface Schema<T> { parse(input: unknown): T }
 
@@ -20,4 +20,9 @@ export async function readStatus(signal: AbortSignal) {
     read('/integrations/status', responseSchema(integrationSchema.array()), signal),
   ]);
   return { health: health.data, integrations: integrations.data };
+}
+
+export async function readDashboard(signal: AbortSignal) {
+  const result = await read('/dashboard', responseSchema(dashboardSchema), signal);
+  return result.data;
 }
